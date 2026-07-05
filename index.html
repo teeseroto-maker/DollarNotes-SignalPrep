@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coherent Capital — Live DXY Signal Watchlist</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600;700&family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#040404;
+  --surface:#0a0a0a;
+  --card:#0f0f0f;
+  --gold:#C9A84C;
+  --gold-bright:#F0C55A;
+  --gold-dim:rgba(201,168,76,.18);
+  --gold-glow:rgba(201,168,76,.35);
+  --text:#f0ede8;
+  --muted:#8a8580;
+  --green:#2ecc71;
+  --red:#e74c3c;
+  --border:rgba(201,168,76,.2);
+  --grid-line:rgba(201,168,76,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:Inter,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+
+/* PARTICLE CANVAS */
+#particles{
+  position:fixed;top:0;left:0;
+  width:100%;height:100%;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;width:100%;z-index:999;
+  background:rgba(4,4,4,.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 5%;
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{display:flex;align-items:center;gap:12px;}
+.nav-logo svg{width:38px;height:38px;}
+.nav-brand{font-family:"Bebas Neue";font-size:1.1rem;letter-spacing:3px;color:var(--gold);}
+nav .nav-center{display:flex;gap:28px;align-items:center;}
+nav .nav-center a{
+  color:var(--muted);text-decoration:none;
+  font-size:.75rem;letter-spacing:2px;text-transform:uppercase;
+  transition:.3s;font-weight:500;
+}
+nav .nav-center a:hover{color:var(--gold)}
+.nav-status{
+  font-size:.7rem;letter-spacing:1.5px;color:var(--muted);
+  text-transform:uppercase;display:flex;align-items:center;gap:8px;
+}
+.nav-status .live-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--green);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
+
+/* HERO */
+.hero{
+  min-height:45vh;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:120px 20px 40px;
+  position:relative;z-index:1;
+}
+.hero-eyebrow{
+  font-size:.65rem;letter-spacing:5px;color:var(--gold);
+  text-transform:uppercase;margin-bottom:14px;font-weight:600;
+}
+.hero h1{
+  font-family:"Playfair Display";
+  font-size:clamp(2rem,4.5vw,3.4rem);
+  line-height:1.15;font-weight:700;
+  max-width:700px;margin:0 auto 12px;
+}
+.hero h1 em{color:var(--gold);font-style:normal;}
+.hero-meta{
+  font-size:.75rem;color:var(--muted);letter-spacing:2px;
+  text-transform:uppercase;margin-top:16px;
+}
+.hero-meta span{color:var(--gold);}
+
+/* TICKER */
+.ticker-strip{
+  position:relative;z-index:2;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:12px 0;overflow:hidden;
+}
+.ticker-inner{
+  display:flex;gap:60px;white-space:nowrap;
+  animation:tickerScroll 30s linear infinite;
+  font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);font-family:"JetBrains Mono",monospace;
+}
+.ticker-item span{color:var(--gold);margin-left:8px}
+.ticker-item .up{color:var(--green)}
+.ticker-item .down{color:var(--red)}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* MAIN CONTAINER */
+.container{
+  max-width:1200px;margin:0 auto;padding:40px 24px 80px;
+  position:relative;z-index:1;
+}
+
+/* DXY STATUS CARD */
+.dxy-status{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:28px 32px;
+  margin-bottom:32px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:20px;
+  position:relative;
+  overflow:hidden;
+}
+.dxy-status::before{
+  content:'';position:absolute;top:0;left:0;right:0;
+  height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.status-item{text-align:center;position:relative;z-index:1;}
+.status-label{
+  font-size:.65rem;letter-spacing:3px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:6px;font-weight:600;
+}
+.status-value{
+  font-family:"Bebas Neue";font-size:2rem;letter-spacing:1px;
+  color:var(--text);line-height:1;
+}
+.status-value.gold{color:var(--gold)}
+.status-value.green{color:var(--green)}
+.status-value.red{color:var(--red)}
+.status-sub{
+  font-size:.7rem;color:var(--muted);margin-top:4px;
+  font-family:"JetBrains Mono",monospace;
+}
+
+/* SECTION HEADERS */
+.section-header{
+  display:flex;align-items:center;gap:12px;
+  margin:40px 0 20px;
+}
+.section-num{
+  font-family:"Bebas Neue";font-size:2.4rem;
+  color:rgba(201,168,76,.15);line-height:1;
+}
+.section-heading{
+  font-family:"Playfair Display";
+  font-size:clamp(1.3rem,2.5vw,1.7rem);
+  color:var(--text);font-weight:700;
+}
+.section-heading em{color:var(--gold);font-style:normal;}
+
+/* METHODOLOGY BAR */
+.method-bar{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:20px 24px;
+  margin-bottom:32px;
+}
+.method-steps{
+  display:flex;flex-wrap:wrap;gap:12px;
+  justify-content:center;
+}
+.method-step{
+  display:flex;align-items:center;gap:8px;
+  font-size:.75rem;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted);
+  padding:8px 16px;
+  background:rgba(201,168,76,.04);
+  border:1px solid var(--border);
+  border-radius:3px;
+  transition:.3s;
+}
+.method-step .step-num{
+  font-family:"Bebas Neue";font-size:1rem;color:var(--gold);
+}
+.method-step.active{
+  border-color:var(--gold);
+  background:rgba(201,168,76,.08);
+  color:var(--text);
+}
+
+/* WATCHLIST TABLE */
+.watchlist-wrap{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:6px;
+  overflow:hidden;
+  margin-bottom:32px;
+}
+.watchlist-header{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr 1fr 1.2fr 1fr;
+  gap:12px;
+  padding:16px 24px;
+  background:rgba(201,168,76,.04);
+  border-bottom:1px solid var(--border);
+  font-size:.65rem;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);
+  font-weight:600;
+  align-items:center;
+}
+.watchlist-row{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr 1fr 1.2fr 1fr;
+  gap:12px;
+  padding:14px 24px;
+  border-bottom:1px solid var(--grid-line);
+  align-items:center;
+  transition:.3s;
+  cursor:pointer;
+}
+.watchlist-row:hover{
+  background:rgba(201,168,76,.04);
+}
+.watchlist-row:last-child{border-bottom:none}
+
+.instrument{
+  display:flex;align-items:center;gap:12px;
+}
+.instrument-flag{
+  width:28px;height:20px;border-radius:2px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:700;
+  font-family:"JetBrains Mono",monospace;
+}
+.flag-eur{background:linear-gradient(180deg,#003399 33%,#ffcc00 33%,#ffcc00 66%,#cc0000 66%);color:#fff;}
+.flag-gbp{background:#012169;color:#fff;}
+.flag-jpy{background:#bc002d;color:#fff;}
+.flag-aud{background:#00008b;color:#ff0;}
+.flag-nzd{background:#00247d;color:#fff;}
+.flag-cad{background:#ff0000;color:#fff;}
+.flag-chf{background:#da291c;color:#fff;}
+.flag-gold{background:#d4af37;color:#000;}
+.instrument-name{
+  font-family:"JetBrains Mono",monospace;
+  font-size:.9rem;font-weight:600;color:var(--text);
+}
+.instrument-type{
+  font-size:.65rem;color:var(--muted);text-transform:uppercase;
+  letter-spacing:1px;
+}
+
+.cell{
+  font-family:"JetBrains Mono",monospace;
+  font-size:.85rem;color:var(--text);
+}
+.cell.muted{color:var(--muted)}
+.cell.green{color:var(--green)}
+.cell.red{color:var(--red)}
+.cell.gold{color:var(--gold)}
+
+.signal-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:3px;
+  font-size:.7rem;letter-spacing:1px;
+  text-transform:uppercase;font-weight:600;
+}
+.signal-cib{
+  background:rgba(46,204,113,.12);color:var(--green);
+  border:1px solid rgba(46,204,113,.3);
+}
+.signal-cib-short{
+  background:rgba(231,76,60,.12);color:var(--red);
+  border:1px solid rgba(231,76,60,.3);
+}
+.signal-coil{
+  background:rgba(201,168,76,.12);color:var(--gold);
+  border:1px solid rgba(201,168,76,.3);
+}
+.signal-standby{
+  background:rgba(138,133,128,.12);color:var(--muted);
+  border:1px solid rgba(138,133,128,.3);
+}
+
+.bias-long{color:var(--green)}
+.bias-short{color:var(--red)}
+.bias-neutral{color:var(--muted)}
+
+/* RISK CALCULATOR PANEL */
+.risk-panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:28px 32px;
+  margin-bottom:32px;
+}
+.risk-panel::before{
+  content:'';display:block;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:-28px -32px 24px;
+  border-radius:6px 6px 0 0;
+}
+.risk-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+.risk-input-group label{
+  display:block;font-size:.65rem;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:8px;
+  font-weight:600;
+}
+.risk-input-group input{
+  width:100%;background:var(--bg);
+  border:1px solid var(--border);border-radius:3px;
+  padding:10px 14px;color:var(--text);
+  font-family:"JetBrains Mono",monospace;font-size:.9rem;
+  outline:none;transition:.3s;
+}
+.risk-input-group input:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 15px var(--gold-dim);
+}
+.risk-result{
+  background:rgba(201,168,76,.04);
+  border:1px solid var(--border);border-radius:3px;
+  padding:16px;text-align:center;
+}
+.risk-result-label{
+  font-size:.65rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px;
+}
+.risk-result-value{
+  font-family:"Bebas Neue";font-size:2rem;color:var(--gold);
+  letter-spacing:1px;
+}
+.risk-result-sub{
+  font-size:.7rem;color:var(--muted);margin-top:4px;
+  font-family:"JetBrains Mono",monospace;
+}
+
+/* JOURNAL SECTION */
+.journal-wrap{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:28px 32px;
+  margin-bottom:32px;
+}
+.journal-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:20px;
+}
+.journal-title{
+  font-family:"Playfair Display";font-size:1.2rem;color:var(--gold);
+}
+.journal-date{
+  font-size:.7rem;color:var(--muted);letter-spacing:1.5px;
+  text-transform:uppercase;font-family:"JetBrains Mono",monospace;
+}
+.journal-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:16px;
+}
+.journal-card{
+  background:var(--bg);border:1px solid var(--grid-line);
+  border-radius:4px;padding:16px;
+}
+.journal-card h4{
+  font-size:.75rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:12px;font-weight:600;
+}
+.journal-card p{
+  font-size:.85rem;color:var(--text);line-height:1.7;
+}
+.journal-card .highlight{
+  color:var(--gold);font-weight:600;
+}
+
+/* EXECUTION CHECKLIST */
+.checklist-wrap{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:28px 32px;
+  margin-bottom:32px;
+}
+.checklist-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:12px;
+}
+.check-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 16px;
+  background:var(--bg);border:1px solid var(--grid-line);
+  border-radius:4px;
+  transition:.3s;
+}
+.check-item:hover{border-color:var(--border);}
+.check-box{
+  width:18px;height:18px;border:2px solid var(--border);
+  border-radius:3px;flex-shrink:0;margin-top:2px;
+  cursor:pointer;transition:.3s;
+  display:flex;align-items:center;justify-content:center;
+}
+.check-box.checked{
+  background:var(--gold);border-color:var(--gold);
+}
+.check-box.checked::after{
+  content:'✓';color:var(--bg);font-size:.7rem;font-weight:700;
+}
+.check-text{
+  font-size:.85rem;color:var(--text);line-height:1.5;
+}
+.check-text .num{
+  font-family:"Bebas Neue";color:var(--gold);margin-right:4px;
+  font-size:1rem;
+}
+
+/* NEWS FILTER BAR */
+.news-bar{
+  display:flex;gap:12px;flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.news-tag{
+  padding:6px 14px;border-radius:3px;
+  font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;
+  font-weight:600;
+}
+.news-tag.red-news{
+  background:rgba(231,76,60,.12);color:var(--red);
+  border:1px solid rgba(231,76,60,.3);
+}
+.news-tag.green-news{
+  background:rgba(46,204,113,.12);color:var(--green);
+  border:1px solid rgba(46,204,113,.3);
+}
+.news-tag.neutral{
+  background:rgba(138,133,128,.12);color:var(--muted);
+  border:1px solid rgba(138,133,128,.3);
+}
+
+/* API STATUS BADGE */
+.api-status{
+  position:fixed;bottom:24px;right:24px;z-index:1000;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:4px;padding:10px 16px;
+  display:flex;align-items:center;gap:10px;
+  font-size:.7rem;letter-spacing:1px;
+  text-transform:uppercase;color:var(--muted);
+  backdrop-filter:blur(10px);
+}
+.api-status .dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--green);animation:pulse 2s infinite;
+}
+.api-status .dot.error{background:var(--red);animation:none;}
+.api-status .dot.warn{background:var(--gold);animation:none;}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:40px 5%;text-align:center;
+  position:relative;z-index:1;
+}
+footer .footer-brand{
+  font-family:"Bebas Neue";font-size:1rem;
+  letter-spacing:3px;color:var(--gold);margin-bottom:8px;
+}
+footer p{
+  font-size:.7rem;letter-spacing:1.5px;
+  color:var(--muted);text-transform:uppercase;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .watchlist-header,.watchlist-row{
+    grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;
+    font-size:.7rem;
+  }
+  .watchlist-header > *:nth-child(6),
+  .watchlist-header > *:nth-child(7),
+  .watchlist-header > *:nth-child(8),
+  .watchlist-row > *:nth-child(6),
+  .watchlist-row > *:nth-child(7),
+  .watchlist-row > *:nth-child(8){display:none}
+  .risk-grid{grid-template-columns:1fr;}
+  .dxy-status{grid-template-columns:1fr 1fr;}
+  nav .nav-center{display:none;}
+  .api-status{display:none;}
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="45" stroke="#C9A84C" stroke-width="1.5"/>
+      <circle cx="50" cy="50" r="35" stroke="#C9A84C" stroke-width="1" opacity="0.6"/>
+      <circle cx="50" cy="50" r="25" stroke="#C9A84C" stroke-width="0.5" opacity="0.4"/>
+      <text x="50" y="55" text-anchor="middle" fill="#C9A84C" font-family="Bebas Neue" font-size="28">CC</text>
+    </svg>
+    <div class="nav-brand">Coherent Capital</div>
+  </div>
+  <div class="nav-center">
+    <a href="#watchlist">Watchlist</a>
+    <a href="#risk">Risk Calc</a>
+    <a href="#journal">Journal</a>
+    <a href="#checklist">Checklist</a>
+  </div>
+  <div class="nav-status">
+    <span class="live-dot"></span>
+    <span id="navClock">--:-- SAST</span>
+  </div>
+</nav>
+
+<section class="hero">
+  <div style="position:relative;z-index:1">
+    <div class="hero-eyebrow">DXY Signal Watchlist — Live API Integration</div>
+    <h1>The <em>Discipline</em> of Preparation</h1>
+    <div class="hero-meta">
+      <span id="currentDate">--</span> &nbsp;|&nbsp; 
+      <span id="sessionPhase">--</span> &nbsp;|&nbsp; 
+      NY Window: <span>16h00–18h00 SAST</span>
+    </div>
+  </div>
+</section>
+
+<div class="ticker-strip">
+  <div class="ticker-inner" id="tickerContent">
+    <span class="ticker-item">DXY &nbsp;<span id="tickerDxy">--.--</span>&nbsp;<span class="up" id="tickerDxyChange">▲ --.--%</span></span>
+    <span class="ticker-item">USD BIAS &nbsp;<span class="up" id="tickerBias">LONG</span></span>
+    <span class="ticker-item">PHASE &nbsp;<span id="tickerPhase">Week 1 D3 Backside</span></span>
+    <span class="ticker-item">TARGET &nbsp;<span>104.24 (Monthly LHF)</span></span>
+    <span class="ticker-item">DXY &nbsp;<span id="tickerDxy2">--.--</span>&nbsp;<span class="up" id="tickerDxyChange2">▲ --.--%</span></span>
+    <span class="ticker-item">USD BIAS &nbsp;<span class="up">LONG</span></span>
+    <span class="ticker-item">PHASE &nbsp;<span>Week 1 D3 Backside</span></span>
+    <span class="ticker-item">TARGET &nbsp;<span>104.24 (Monthly LHF)</span></span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- DXY STATUS -->
+  <div class="dxy-status">
+    <div class="status-item">
+      <div class="status-label">DXY Spot</div>
+      <div class="status-value gold" id="dxySpot">--.--</div>
+      <div class="status-sub" id="dxyChange">▲ --.--%</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Weekly Bias</div>
+      <div class="status-value green" id="weeklyBias">LONG</div>
+      <div class="status-sub">CIB Confirmed</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Cycle Phase</div>
+      <div class="status-value" id="cyclePhase">D3 Backside</div>
+      <div class="status-sub" id="cycleDay">Friday — Closing Range</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Monthly Target</div>
+      <div class="status-value gold">104.24</div>
+      <div class="status-sub">LHF Structure</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Key Level</div>
+      <div class="status-value" id="keyLevel">100.50</div>
+      <div class="status-sub">Institutional Floor</div>
+    </div>
+  </div>
+
+  <!-- METHODOLOGY STEPS -->
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <h2 class="section-heading">The <em>Execution</em> Protocol</h2>
+  </div>
+  <div class="method-bar">
+    <div class="method-steps">
+      <div class="method-step active">
+        <span class="step-num">01</span>
+        <span>Mark H / L / CP</span>
+      </div>
+      <div class="method-step" id="step2">
+        <span class="step-num">02</span>
+        <span>Identify CIB Signal</span>
+      </div>
+      <div class="method-step" id="step3">
+        <span class="step-num">03</span>
+        <span>Wait for Coil</span>
+      </div>
+      <div class="method-step" id="step4">
+        <span class="step-num">04</span>
+        <span>NY Window 16h00–18h00</span>
+      </div>
+      <div class="method-step" id="step5">
+        <span class="step-num">05</span>
+        <span>Fixed Risk Execute</span>
+      </div>
+      <div class="method-step" id="step6">
+        <span class="step-num">06</span>
+        <span>Log & Archive</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEWS FILTER -->
+  <div class="news-bar" id="newsBar">
+    <div class="news-tag neutral">CPI — Jul 15</div>
+    <div class="news-tag neutral">FOMC — Jul 29</div>
+    <div class="news-tag green-news">✓ Independence Day — Markets Closed Jul 4</div>
+  </div>
+
+  <!-- WATCHLIST -->
+  <div class="section-header" id="watchlist">
+    <div class="section-num">02</div>
+    <h2 class="section-heading">USD <em>Instrument</em> Watchlist</h2>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px;line-height:1.7;">
+    <strong style="color:var(--gold)">LIVE</strong> — Rates pulled from <code style="background:rgba(201,168,76,.1);padding:2px 6px;border-radius:3px;">exchangerate.fun</code> every 60 seconds. 
+    <strong style="color:var(--green)">Green = CIB Long Signal</strong> | 
+    <strong style="color:var(--red)">Red = CIB Short Signal</strong> | 
+    <strong style="color:var(--muted)">Gray = Standby / No Setup</strong>
+  </p>
+
+  <div class="watchlist-wrap">
+    <div class="watchlist-header">
+      <div>Instrument</div>
+      <div>Live Price</div>
+      <div>Daily Change</div>
+      <div>CIB Signal</div>
+      <div>USD Bias</div>
+      <div>Key Level</div>
+      <div>Coil Status</div>
+      <div>Suggested Risk</div>
+      <div>Action</div>
+    </div>
+    <div id="watchlistBody">
+      <!-- Populated by JS from live API -->
+    </div>
+  </div>
+
+  <!-- RISK CALCULATOR -->
+  <div class="section-header" id="risk">
+    <div class="section-num">03</div>
+    <h2 class="section-heading">Fixed <em>Risk</em> Calculator</h2>
+  </div>
+  <div class="risk-panel">
+    <div class="risk-grid">
+      <div class="risk-input-group">
+        <label>Account Balance (USD)</label>
+        <input type="number" id="acctBalance" value="5147" oninput="calculateRisk()">
+      </div>
+      <div class="risk-input-group">
+        <label>Risk Per Trade (%)</label>
+        <input type="number" id="riskPercent" value="2" step="0.5" oninput="calculateRisk()">
+      </div>
+      <div class="risk-input-group">
+        <label>Stop Loss (Pips)</label>
+        <input type="number" id="stopPips" value="15" oninput="calculateRisk()">
+      </div>
+      <div class="risk-input-group">
+        <label>Instrument</label>
+        <input type="text" id="riskInstrument" value="EURUSD" readonly style="color:var(--gold)">
+      </div>
+      <div class="risk-result">
+        <div class="risk-result-label">Risk Amount</div>
+        <div class="risk-result-value" id="riskAmount">$102.94</div>
+        <div class="risk-result-sub" id="riskSub">2.0% of $5,147</div>
+      </div>
+      <div class="risk-result">
+        <div class="risk-result-label">Position Size</div>
+        <div class="risk-result-value" id="positionSize">0.69</div>
+        <div class="risk-result-sub" id="posSub">Lots (Standard)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOURNAL -->
+  <div class="section-header" id="journal">
+    <div class="section-num">04</div>
+    <h2 class="section-heading">Live <em>Journal</em> Analysis</h2>
+  </div>
+  <div class="journal-wrap">
+    <div class="journal-header">
+      <div class="journal-title">Week 27 — July Delivery Block</div>
+      <div class="journal-date" id="journalDate">--</div>
+    </div>
+    <div class="journal-grid">
+      <div class="journal-card">
+        <h4>Opening Frame</h4>
+        <p>USD closed June in <span class="highlight">breakout</span>. Monthly candle printed above May High Close. Weekly Week 4 completed CIB at <span class="highlight">101.08</span>. Now at Week 1 D3 Backside. US markets closed for Independence Day.</p>
+      </div>
+      <div class="journal-card">
+        <h4>Structural Sequence</h4>
+        <p>Daily shows classic <span class="highlight">BO → PB → CON</span>. Breakout above June high, pullback to 100.50 institutional level, now coiling. 3-push dump after gap HH is textbook consolidation. MAs fanning bullish.</p>
+      </div>
+      <div class="journal-card">
+        <h4>Execution Notes</h4>
+        <p><span class="highlight">NFP released Jul 3.</span> Low liquidity, high noise. Bias formed Tue–Thu must hold into close for Week 2 continuation. Do not marry the bias. Wait for coil in ignition window. Fixed risk only.</p>
+      </div>
+      <div class="journal-card">
+        <h4>Levels to Watch</h4>
+        <p>• <span class="highlight">100.50</span> — Critical floor (jaguar waits)<br>
+        • <span class="highlight">100.69</span> — April HOM pivot<br>
+        • <span class="highlight">101.25–101.50</span> — Grid zone target<br>
+        • <span class="highlight">104.24</span> — Monthly LHF</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="section-header" id="checklist">
+    <div class="section-num">05</div>
+    <h2 class="section-heading">Process <em>Checklist</em></h2>
+  </div>
+  <div class="checklist-wrap">
+    <div class="checklist-grid">
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text"><span class="num">01</span>Marked H / L / CP from previous session before opening bell</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text"><span class="num">02</span>Identified definitive macro signal day synchronized with signal on the day</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text"><span class="num">03</span>Displayed patience — waited for clean compression coil in 16h00–18h00 SAST window</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text"><span class="num">04</span>Executed with strictly bounded, fixed risk parameters</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text"><span class="num">05</span>Logged, tracked, and evaluated metrics clinically — no emotion</div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-text"><span class="num">06</span>Verified today is NOT a red news day (NFP, CPI, FOMC)</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="api-status" id="apiStatus">
+  <span class="dot" id="apiDot"></span>
+  <span id="apiText">exchangerate.fun — Connected</span>
+</div>
+
+<footer>
+  <div class="footer-brand">Coherent Capital</div>
+  <p>Intelligence · Precision · Discipline<br>
+  © 2026 Coherent Capital | $ Dollar Note $ | Private Edition</p>
+</footer>
+
+<script>
+// ========================
+// LIVE API INTEGRATION
+// ========================
+
+const API_BASE = 'https://api.exchangerate.fun';
+let liveRates = {};
+let previousRates = {};
+let isFirstLoad = true;
+
+// DXY proxy calculation using standard basket weights
+const DXY_BASE = { EUR: 0.6837, JPY: 104.62, GBP: 0.6139, CAD: 1.211, SEK: 7.618, CHF: 1.255 };
+const DXY_WEIGHTS = { EUR: 0.576, JPY: 0.136, GBP: 0.119, CAD: 0.091, SEK: 0.042, CHF: 0.036 };
+
+function calculateDXY(rates) {
+  let dxy = 0;
+  if (rates.EUR) dxy += (1 / rates.EUR) / (1 / DXY_BASE.EUR) * DXY_WEIGHTS.EUR;
+  if (rates.JPY) dxy += rates.JPY / DXY_BASE.JPY * DXY_WEIGHTS.JPY;
+  if (rates.GBP) dxy += (1 / rates.GBP) / (1 / DXY_BASE.GBP) * DXY_WEIGHTS.GBP;
+  if (rates.CAD) dxy += rates.CAD / DXY_BASE.CAD * DXY_WEIGHTS.CAD;
+  if (rates.SEK) dxy += rates.SEK / DXY_BASE.SEK * DXY_WEIGHTS.SEK;
+  if (rates.CHF) dxy += rates.CHF / DXY_BASE.CHF * DXY_WEIGHTS.CHF;
+  return dxy * 50;
+}
+
+const instrumentDefs = {
+  EURUSD: { name: 'EURUSD', flag: 'flag-eur', type: 'Major', inverted: false, pipValue: 10, spread: 0.4, keyLevel: '1.1423', coil: 'Forming' },
+  GBPUSD: { name: 'GBPUSD', flag: 'flag-gbp', type: 'Major', inverted: false, pipValue: 10, spread: 0.8, keyLevel: '1.3279', coil: 'Tight' },
+  USDJPY: { name: 'USDJPY', flag: 'flag-jpy', type: 'Major', inverted: true, pipValue: 6.2, spread: 0.5, keyLevel: '160.47', coil: 'Building' },
+  AUDUSD: { name: 'AUDUSD', flag: 'flag-aud', type: 'Commodity', inverted: false, pipValue: 10, spread: 0.6, keyLevel: '0.6400', coil: 'Wide' },
+  NZDUSD: { name: 'NZDUSD', flag: 'flag-nzd', type: 'Commodity', inverted: false, pipValue: 10, spread: 1.0, keyLevel: '0.5730', coil: 'None' },
+  USDCAD: { name: 'USDCAD', flag: 'flag-cad', type: 'Major', inverted: true, pipValue: 7.3, spread: 0.8, keyLevel: '1.3680', coil: 'Forming' },
+  USDCHF: { name: 'USDCHF', flag: 'flag-chf', type: 'Major', inverted: true, pipValue: 11.8, spread: 1.2, keyLevel: '0.8450', coil: 'Loose' },
+  XAUUSD: { name: 'XAUUSD', flag: 'flag-gold', type: 'Metal', inverted: false, pipValue: 1, spread: 22, keyLevel: '4123', coil: 'Volatile', gold: true }
+};
+
+function calculateCIBSignal(price, keyLevel, inverted, dxyBias) {
+  const level = parseFloat(keyLevel);
+  const isAbove = price > level;
+  let bias = 'NEUTRAL';
+  if (inverted) {
+    bias = dxyBias;
+  } else {
+    bias = dxyBias === 'LONG' ? 'SHORT' : (dxyBias === 'SHORT' ? 'LONG' : 'NEUTRAL');
+  }
+  let signal = 'STANDBY';
+  if (bias === 'LONG' && isAbove) signal = 'CIB_LONG';
+  else if (bias === 'SHORT' && !isAbove) signal = 'CIB_SHORT';
+  else if (bias !== 'NEUTRAL') signal = 'COIL_BUILDING';
+  return { signal, bias };
+}
+
+async function fetchLiveRates() {
+  const apiDot = document.getElementById('apiDot');
+  const apiText = document.getElementById('apiText');
+  try {
+    const response = await fetch(`${API_BASE}/latest?base=USD`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (!data.rates) throw new Error('Invalid response format');
+    if (Object.keys(liveRates).length > 0) previousRates = { ...liveRates };
+    liveRates = data.rates;
+    apiDot.className = 'dot';
+    apiText.textContent = `exchangerate.fun — Updated ${new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})}`;
+    updateDashboard();
+    return true;
+  } catch (err) {
+    console.error('API Error:', err);
+    apiDot.className = 'dot error';
+    apiText.textContent = 'exchangerate.fun — Error (using cached)';
+    if (Object.keys(liveRates).length > 0) updateDashboard();
+    return false;
+  }
+}
+
+function updateDashboard() {
+  const rates = liveRates;
+  if (!rates || Object.keys(rates).length === 0) return;
+  const dxyValue = calculateDXY(rates);
+  const dxyPrev = previousRates.EUR ? calculateDXY(previousRates) : dxyValue;
+  const dxyChange = ((dxyValue - dxyPrev) / dxyPrev * 100);
+  const dxyChangeClass = dxyChange >= 0 ? 'up' : 'down';
+  const dxyChangeColor = dxyChange >= 0 ? 'green' : 'red';
+  const dxyBias = dxyValue > 100 ? 'LONG' : 'SHORT';
+
+  document.getElementById('dxySpot').textContent = dxyValue.toFixed(2);
+  document.getElementById('dxyChange').textContent = `${dxyChange >= 0 ? '▲' : '▼'} ${Math.abs(dxyChange).toFixed(2)}%`;
+  document.getElementById('dxyChange').className = `status-sub ${dxyChangeColor}`;
+  document.getElementById('weeklyBias').textContent = dxyBias;
+  document.getElementById('weeklyBias').className = `status-value ${dxyBias === 'LONG' ? 'green' : 'red'}`;
+
+  document.getElementById('tickerDxy').textContent = dxyValue.toFixed(2);
+  document.getElementById('tickerDxyChange').textContent = `${dxyChange >= 0 ? '▲' : '▼'} ${Math.abs(dxyChange).toFixed(2)}%`;
+  document.getElementById('tickerDxyChange').className = dxyChangeClass;
+  document.getElementById('tickerDxy2').textContent = dxyValue.toFixed(2);
+  document.getElementById('tickerDxyChange2').textContent = `${dxyChange >= 0 ? '▲' : '▼'} ${Math.abs(dxyChange).toFixed(2)}%`;
+  document.getElementById('tickerDxyChange2').className = dxyChangeClass;
+  document.getElementById('tickerBias').textContent = dxyBias;
+  document.getElementById('tickerBias').className = dxyChangeClass;
+
+  generateWatchlist(rates, dxyBias);
+  isFirstLoad = false;
+}
+
+function generateWatchlist(rates, dxyBias) {
+  const body = document.getElementById('watchlistBody');
+  const today = new Date();
+  const dayOfWeek = today.getDay();
+  let html = '';
+
+  Object.entries(instrumentDefs).forEach(([key, inst]) => {
+    let price = 0, prevPrice = 0;
+    if (key === 'EURUSD') { price = 1 / rates.EUR; prevPrice = previousRates.EUR ? 1 / previousRates.EUR : price; }
+    else if (key === 'GBPUSD') { price = 1 / rates.GBP; prevPrice = previousRates.GBP ? 1 / previousRates.GBP : price; }
+    else if (key === 'USDJPY') { price = rates.JPY; prevPrice = previousRates.JPY || price; }
+    else if (key === 'AUDUSD') { price = 1 / rates.AUD; prevPrice = previousRates.AUD ? 1 / previousRates.AUD : price; }
+    else if (key === 'NZDUSD') { price = 1 / rates.NZD; prevPrice = previousRates.NZD ? 1 / previousRates.NZD : price; }
+    else if (key === 'USDCAD') { price = rates.CAD; prevPrice = previousRates.CAD || price; }
+    else if (key === 'USDCHF') { price = rates.CHF; prevPrice = previousRates.CHF || price; }
+    else if (key === 'XAUUSD') { price = 1 / rates.XAU; prevPrice = previousRates.XAU ? 1 / previousRates.XAU : price; }
+
+    const change = ((price - prevPrice) / prevPrice * 100);
+    const changeClass = change >= 0 ? 'green' : 'red';
+    const changeSign = change >= 0 ? '+' : '';
+    const { signal, bias } = calculateCIBSignal(price, inst.keyLevel, inst.inverted, dxyBias);
+
+    let aligned = false;
+    if (inst.inverted) {
+      aligned = (dxyBias === 'LONG' && bias === 'LONG') || (dxyBias === 'SHORT' && bias === 'SHORT');
+    } else {
+      aligned = (dxyBias === 'LONG' && bias === 'SHORT') || (dxyBias === 'SHORT' && bias === 'LONG');
+    }
+
+    let signalDisplay = '', signalClass = '', actionText = '', actionClass = '', suggestedRisk = '0.5%';
+    if (signal === 'CIB_LONG' && aligned) {
+      signalDisplay = 'CIB LONG ✓'; signalClass = 'signal-cib'; actionText = 'BUY'; actionClass = 'green'; suggestedRisk = '2.0%';
+    } else if (signal === 'CIB_SHORT' && aligned) {
+      signalDisplay = 'CIB SHORT ✓'; signalClass = 'signal-cib-short'; actionText = 'SELL'; actionClass = 'red'; suggestedRisk = '2.0%';
+    } else if (signal.includes('CIB') && !aligned) {
+      signalDisplay = 'CIB (Contra)'; signalClass = 'signal-coil'; actionText = 'FILTER'; actionClass = 'muted'; suggestedRisk = '0.5%';
+    } else if (signal === 'STANDBY') {
+      signalDisplay = 'No Signal'; signalClass = 'signal-standby'; actionText = 'WAIT'; actionClass = 'muted'; suggestedRisk = '0.0%';
+    } else {
+      signalDisplay = 'Coil Building'; signalClass = 'signal-coil'; actionText = 'MONITOR'; actionClass = 'gold'; suggestedRisk = '1.0%';
+    }
+
+    if (dayOfWeek === 0 || dayOfWeek === 6) {
+      actionText = 'CLOSED'; actionClass = 'muted'; suggestedRisk = '0.0%';
+    }
+
+    const priceDecimals = inst.gold ? 1 : 4;
+
+    html += `
+      <div class="watchlist-row" onclick="selectInstrument('${key}')">
+        <div class="instrument">
+          <div class="instrument-flag ${inst.flag}">${inst.name.substring(0,2)}</div>
+          <div>
+            <div class="instrument-name">${inst.name}</div>
+            <div class="instrument-type">${inst.type}</div>
+          </div>
+        </div>
+        <div class="cell">${price.toFixed(priceDecimals)}</div>
+        <div class="cell ${changeClass}">${changeSign}${change.toFixed(2)}%</div>
+        <div class="cell"><span class="signal-badge ${signalClass}">${signalDisplay}</span></div>
+        <div class="cell bias-${bias.toLowerCase()}">${bias}</div>
+        <div class="cell muted">${inst.keyLevel}</div>
+        <div class="cell ${inst.coil === 'Tight' ? 'gold' : 'muted'}">${inst.coil}</div>
+        <div class="cell gold">${suggestedRisk}</div>
+        <div class="cell ${actionClass}"><strong>${actionText}</strong></div>
+      </div>
+    `;
+  });
+  body.innerHTML = html;
+}
+
+function selectInstrument(key) {
+  const inst = instrumentDefs[key];
+  document.getElementById('riskInstrument').value = key;
+  let defaultStop = 15;
+  if (inst.gold) defaultStop = 50;
+  else if (inst.type === 'Commodity') defaultStop = 20;
+  document.getElementById('stopPips').value = defaultStop;
+  calculateRisk();
+  document.getElementById('risk').scrollIntoView({behavior: 'smooth'});
+}
+
+function calculateRisk() {
+  const balance = parseFloat(document.getElementById('acctBalance').value) || 5000;
+  const riskPct = parseFloat(document.getElementById('riskPercent').value) || 2;
+  const stopPips = parseFloat(document.getElementById('stopPips').value) || 15;
+  const instrument = document.getElementById('riskInstrument').value || 'EURUSD';
+  const inst = instrumentDefs[instrument];
+  const pipValue = inst ? inst.pipValue : 10;
+  const riskAmount = balance * (riskPct / 100);
+  const positionSize = riskAmount / (stopPips * pipValue);
+  document.getElementById('riskAmount').textContent = '$' + riskAmount.toFixed(2);
+  document.getElementById('riskSub').textContent = riskPct + '% of $' + balance.toLocaleString();
+  document.getElementById('positionSize').textContent = positionSize.toFixed(2);
+  document.getElementById('posSub').textContent = 'Lots @ ' + stopPips + ' pip SL';
+}
+
+function toggleCheck(el) {
+  const box = el.querySelector('.check-box');
+  box.classList.toggle('checked');
+}
+
+function updateClock() {
+  const now = new Date();
+  const sastOffset = 2 * 60 * 60 * 1000;
+  const sastTime = new Date(now.getTime() + sastOffset);
+  const hours = String(sastTime.getUTCHours()).padStart(2, '0');
+  const minutes = String(sastTime.getUTCMinutes()).padStart(2, '0');
+  document.getElementById('navClock').textContent = `${hours}:${minutes} SAST`;
+  const nyHour = sastTime.getUTCHours();
+  const nyWindow = nyHour >= 16 && nyHour < 18;
+  const steps = document.querySelectorAll('.method-step');
+  steps.forEach((s, i) => {
+    if (i === 3 && nyWindow) s.classList.add('active');
+    else if (i === 3) s.classList.remove('active');
+  });
+  const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const dayName = dayNames[now.getDay()];
+  const dayNum = now.getDay();
+  let phase = '';
+  if (dayNum === 1 || dayNum === 2) phase = 'Frontside — Trap/Build';
+  else if (dayNum === 3) phase = 'Reset — Midpoint';
+  else if (dayNum === 4 || dayNum === 5) phase = 'Backside — Real Move';
+  else phase = 'Weekend — Closed';
+  document.getElementById('sessionPhase').textContent = phase;
+  const dateOpts = {day:'numeric',month:'long',year:'numeric'};
+  document.getElementById('currentDate').textContent = now.toLocaleDateString('en-GB', dateOpts).toUpperCase();
+  document.getElementById('journalDate').textContent = dayName.toUpperCase().substring(0,3) + ', ' + 
+    now.getDate() + ' ' + now.toLocaleDateString('en-GB',{month:'short'}).toUpperCase() + ' ' + 
+    now.getFullYear() + ' • ' + hours + ':' + minutes + ' SAST';
+}
+
+(function() {
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W = canvas.width = window.innerWidth;
+  let H = canvas.height = window.innerHeight;
+  window.addEventListener('resize', () => {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  });
+  const particles = Array.from({ length: 90 }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    r: Math.random() * 1.4 + 0.3,
+    speedX: (Math.random() - 0.5) * 0.3,
+    speedY: -Math.random() * 0.5 - 0.1,
+    opacity: Math.random() * 0.5 + 0.1,
+    pulse: Math.random() * Math.PI * 2,
+  }));
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      p.pulse += 0.02;
+      const alpha = p.opacity * (0.7 + 0.3 * Math.sin(p.pulse));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(201,168,76,${alpha})`;
+      ctx.fill();
+      p.x += p.speedX; p.y += p.speedY;
+      if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; }
+      if (p.x < -5) p.x = W + 5;
+      if (p.x > W + 5) p.x = -5;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+fetchLiveRates();
+setInterval(fetchLiveRates, 60000);
+updateClock();
+setInterval(updateClock, 1000);
+calculateRisk();
+</script>
+</body>
+</html>
